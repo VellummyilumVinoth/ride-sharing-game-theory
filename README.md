@@ -1,7 +1,9 @@
 # Urban Ride-Sharing Ecosystem: Game-Theoretic Simulation Dashboard
 
 Game Theory (CS5824), Group I. A Streamlit dashboard for the Colombo ride-sharing ecosystem described in our
-phased proposal. Phase 1 (Modules 1A, 1B, 1C, 2A, 2B) and Phase 2 (Modules 3, 4, 5 and 6) are working.
+phased proposal. Phase 1 (Modules 1A, 1B, 1C, 2A, 2B) is working. In Phase 2, the Bayesian game part of Module 4
+is working; the rest of Phase 2 shows a "coming soon" plan until its lecture is given (we build only from
+lecture material).
 
 ## Run it
 
@@ -61,43 +63,28 @@ enough: `δ ≥ (dᵢ − uᵢ(a*)) / (dᵢ − eᵢ)`. Payoffs inside V* are re
 pairs. The *one-shot deviation principle* checks each day of the cycle in an *augmented stage game*, and a
 heatmap shows the minimum patience δ needed for every target payoff.
 
-**3. Learning dynamics.** Fleets do not solve for equilibrium; they learn. N = 2 to 10 fleets with 3 to 6
-fares play the N-fleet version of the 1A game (`D_i = Q/N − β(a_i − ā_{−i})`) for 5,000 to 20,000 days under
-*fictitious play* (best response to the rivals' past play), *regret matching* and *Hedge* (multiplicative
-weights). Average *external regret* falls like O(1/√T). In the fare game play settles on a stage Nash
-equilibrium; in the *hotspot chase* (a Shapley-type 3-zone game) fictitious play cycles for ever while
-regret still vanishes. Learned profits are compared with the 1A equilibria and the 2A minmax floors.
+**4. Bayesian games (live).** A static game of incomplete information, following the Week 8 lecture: nature
+draws each driver's private cost θᵢ ~ F (Uniform or Normal), each driver sees only its own cost, and all bid at
+once for a ride; the lowest bid wins and is paid its bid. With symmetric linear strategies b = a + cθ (the
+lecture's method) the Bayesian Nash equilibrium is `b*(θ) = θ + (θmax − θ)/N`; for any distribution (the
+lecture's "relaxing constraints" case) `b*(θ) = θ + ∫_θ^θmax (1 − F)^{N−1} / (1 − F(θ))^{N−1}`. The page simulates
+1,000+ type draws and shows that b* maximises (b − θ)·P(win | b), the lecture's expected-payoff optimisation.
 
-**4. Bayesian games and central control.** The platform buys a ride from N = 5 to 20 drivers whose costs θᵢ are
-private (Uniform or Normal). In the first-price auction the *Bayesian Nash equilibrium* bid is
-`b*(θ) = θ + ∫_θ^θmax (1 − F)^{N−1} / (1 − F(θ))^{N−1}` (θ + (θmax − θ)/N for Uniform), simulated over 1,000+
-draws; it pays the same on average as the second-price auction (revenue equivalence). *VCG* with Clarke
-payments buys k rides and pays each winner the (k+1)-th lowest report; a profit grid over every true cost and
-misreport shows it is truthful (*DSIC*) and never loses money (*IR*). *Pigouvian tolls* `τ_e = x_e* t′_e(x_e*)`
-on the 1C roads make selfish routing optimal: the PoA drops to 1 and Braess's paradox disappears.
-
-**5. Coalitional games and the Shapley value.** Riders along Galle Road share cars to Fort. A coalition's cost
-`c(S)` is the cheapest way to carry it in cars of s seats (flag-down fare, per-km fare for the farthest rider,
-pickup detours), and `v(S) = Σ c({i}) − c(S)` is what it saves. A *least-core LP* with 2ᴺ − 1 coalition
-constraints (4,095 for N = 12) tests whether the *core* is non-empty: it is often empty when riders do not
-fill the cars evenly. The *exact Shapley value* (all 2ᴺ coalitions) gives fair fares for 8 to 12 riders; a
-*Monte Carlo permutation estimator* handles 25 to 50 riders, with error and runtime plots.
-
-**6. Adversarial stress tests.** A *bidding ring* of k drivers against the Module 4 auction: second-price is
-truthful for each driver alone but not collusion-proof, and a reserve price limits the damage. Two
-*Q-learning* fleets on the 1A fare game learn from profit alone; the *collusion index* Δ measures how close they
-get to the 2B collusive profit, and a forced-undercut *impulse response* checks whether the rival punishes.
+**Coming soon.** Module 3 (learning dynamics), the central-control half of Module 4 (VCG mechanism, Pigouvian
+tolls), Module 5 (the core and the Shapley value) and Module 6 (bidding rings, Q-learning collusion). Each page
+shows the plan from our proposal and the lecture it waits for.
 
 ## Using the dashboard
 
 - **Top bar:** Overview, then three dropdown menus that follow the project brief: *Module 1 · One-shot games*
-  (1A, 1B, 1C), *Module 2 · Repeated games* (2A, 2B) and *Phase 2 · Modules 3–6*.
+  (1A, 1B, 1C), *Module 2 · Repeated games* (2A, 2B) and *Phase 2 · Modules 3–6*. Pages marked "(soon)" wait
+  for their lecture and show the plan from our proposal.
 - **Sidebar:** the shared scenario sliders. They apply to every page and keep their values when you switch.
 - **Each page:** a breadcrumb shows where the module sits in the brief, a "How it works" diagram shows the
   model, and previous/next links at the bottom step through the modules in order. Only the open page is
   computed, so switching is quick.
 - **Overview:** headline numbers for the current scenario, a map of how the modules connect, and a card for
-  every module with a link to open it.
+  every module, marked Live or Coming soon, with a link to open it.
 
 ## Layout
 
@@ -110,16 +97,14 @@ gt/                    solvers (pure Python, no Streamlit), one file per module
   m1c_congestion.py    road network, BPR latency, Wardrop equilibrium, social optimum, PoA, Braess
   m2a_repeated.py      pure/mixed minmax, feasible set V, Folk region V*
   m2b_trigger.py       Grim Trigger, K-step cycles, augmented stage game, min-delta heatmap
-  m3_learning.py       N-fleet fare game, fictitious play, regret matching, Hedge, external regret
-  m4_mechanism.py      first-price BNE, Monte Carlo auctions, VCG (k rides), DSIC grid, Pigouvian tolls
-  m5_coalitions.py     carpool c(S)/v(S), least-core LP, exact and Monte Carlo Shapley, benchmark
-  m6_stress.py         bidding rings and reserve prices, Q-learning fleets, collusion index, impulse response
-ui/                    one Streamlit page per module (tab_1a.py ... tab_6.py)
+  m4_mechanism.py      private cost types, first-price auction BNE, Monte Carlo, best-response check
+ui/                    one Streamlit page per module (tab_1a.py ... tab_2b.py, tab_4.py)
   nav.py               page registry: top navigation sections, overview cards, previous/next links
   diagrams.py          Mermaid diagrams for each module's "How it works" card and the overview map
+  phase2.py            "coming soon" pages for Modules 3, 5 and 6
   style.py             design system: colours, Plotly template, CSS, cards, KPI tiles, status badges
 .streamlit/config.toml theme (brand colour, fonts, light mode)
-tests/                 test_solvers.py (Phase 1), test_m3.py ... test_m6.py (Phase 2), test_app.py (renders every page)
+tests/                 test_solvers.py (Phase 1), test_m4.py (Bayesian auction), test_app.py (renders every page)
 ```
 
 ## Who edits what
@@ -132,13 +117,14 @@ tests/                 test_solvers.py (Phase 1), test_m3.py ... test_m6.py (Pha
 | 2A Repeated game geometry | Karunarathna W. K. | `gt/m2a_repeated.py` | `ui/tab_2a.py` |
 | 2B Trigger strategies | Vinoth V. | `gt/m2b_trigger.py` | `ui/tab_2b.py` |
 | Dashboard architecture | Wijesekera H. T. J. | `gt/params.py` | `app.py`, `ui/common.py` |
-| 3 Learning dynamics | Wijerathne R. M. N. S. | `gt/m3_learning.py` | `ui/tab_3.py` |
+| 3 Learning dynamics (coming soon) | Wijerathne R. M. N. S. | `gt/m3_...py` | `ui/phase2.py` → `ui/tab_3.py` |
 | 4 Bayesian games and central control | Karunarathna W. K. | `gt/m4_mechanism.py` | `ui/tab_4.py` |
-| 5 Coalitional games and Shapley value | Vinoth V. | `gt/m5_coalitions.py` | `ui/tab_5.py` |
-| 6 Adversarial stress tests | Wijesekera H. T. J. | `gt/m6_stress.py` | `ui/tab_6.py` |
+| 5 Coalitional games and Shapley value (coming soon) | Vinoth V. | `gt/m5_...py` | `ui/phase2.py` → `ui/tab_5.py` |
+| 6 Adversarial stress tests (coming soon) | Wijesekera H. T. J. | `gt/m6_...py` | `ui/phase2.py` → `ui/tab_6.py` |
 
-To add a module: write the solver in `gt/`, a page with a `render(params)` function in `ui/`, add an entry for
-it in `ui/nav.py`, and add a test file in `tests/`.
+To add a module: write the solver in `gt/`, a page with a `render(params)` function in `ui/`, point its entry in
+`ui/nav.py` at that function (and set `live=True`), and add a test file in `tests/`. Build only from lecture
+material.
 
 To keep the look consistent, build pages from `ui/style.py`: `module_header(...)` at the top, `st.metric` tiles
 for key numbers, `with card(title, subtitle):` for each section, `chart(fig)` for Plotly figures (it applies the
@@ -152,11 +138,9 @@ colour constants (`BLUE`, `ORANGE`, `AQUA`, ...) in that order for series; never
 - The fare game `u_i(a) = ((1 − κ) a_i − c) · min{D_i(a), K}` with `D_i = min{Q, max{0, Q/2 − β(a_i − a_j)}}`
   is built once in 1A and reused as the stage game of 2A and 2B.
 - 1B uses the 1A support-enumeration solver for the subgames with information sets.
-- Module 3 learns on the 1A game (and its N-fleet version) and checks learned profits against 1A and 2A.
-- Module 4's tolls are computed on the 1C network and remove its Price of Anarchy and Braess's paradox.
-- Module 5's per-km fare is the 1A Standard fare (Rs 75/km) times the surge σ.
-- Module 6 attacks Module 4's second-price auction and runs Q-learning on the 1A/2A fare game, measured
-  against the 2B collusive outcome.
+- Module 4's Normal cost distribution is centred on the sidebar trip cost c.
+- Planned: Module 3 learns on the 1A game, Module 4's tolls fix the 1C Price of Anarchy, Module 6 attacks the
+  Module 4 auction and tests 2B-style collusion by learning fleets.
 
 ## Default values and why
 
@@ -169,13 +153,18 @@ colour constants (`BLUE`, `ORANGE`, `AQUA`, ...) in that order for series; never
   capacities are illustrative, not survey data. Braess's paradox appears between about 1,500 and 3,900
   drivers per hour.
 
-## Checks against textbook results (tests/test_solvers.py)
+## Checks against textbook results (tests/test_solvers.py, tests/test_m4.py)
 
 - Prisoner's Dilemma: IESDS leaves (D, D); Grim Trigger needs δ ≥ 0.2; the 4-round cycle
   (C,C), (D,D), (D,D), (D,D) needs δ ≥ (1/5)^(1/4) ≈ 0.669.
 - Matching Pennies: the unique equilibrium is (½, ½); pure minmax 1, mixed minmax 0.
 - Rock-Paper-Scissors LP: uniform strategies, value 0. A 6 × 6 game checks 923 support pairs.
 - The 1B tree has 10 terminal nodes, 4 decision levels and 2 imperfect-information sets.
+- First-price auction (lecture, Week 8): two bidders with values on U[0, 1] bid v/2; for N drivers with costs
+  on U[θmin, θmax] the solver matches θ + (θmax − θ)/N; b* maximises the driver's expected profit; in the
+  Monte Carlo run the cheapest driver always wins and the average payment equals the expected second-lowest
+  cost.
+- Every page (overview, live modules and coming-soon pages) renders without an exception (tests/test_app.py).
 
 ## Known limits
 
@@ -184,19 +173,9 @@ colour constants (`BLUE`, `ORANGE`, `AQUA`, ...) in that order for series; never
 - 1C uses continuous flow (allowed by the brief). An atomic version with individual drivers can be added.
 - The min-δ heatmap rounds each target to a K-day cycle, so the cycle's average is close to, not exactly,
   the target.
+- Module 4's Normal costs use a fixed spread of (θmax − θmin)/5, cut to the cost range.
 
 ## Sources
 
-Phase 1 and the Bayesian game in Module 4 follow the CS5824 lectures (Weeks 1 to 10). The topics covered later
-in the syllabus use the standard textbook definitions:
-
-- Y. Shoham and K. Leyton-Brown, *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*.
-  Cambridge Univ. Press, 2009 (coalitional games, the core, the Shapley value, mechanism design, learning).
-- G. W. Brown, "Iterative solution of games by fictitious play," 1951; S. Hart and A. Mas-Colell, "A simple
-  adaptive procedure leading to correlated equilibrium," *Econometrica*, 2000 (Module 3).
-- W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders," *J. Finance*, 1961; E. H. Clarke,
-  "Multipart pricing of public goods," *Public Choice*, 1971 (Module 4 VCG).
-- L. S. Shapley, "A value for n-person games," 1953; J. Castro, D. Gómez and J. Tejada, "Polynomial calculation
-  of the Shapley value based on sampling," *Comput. Oper. Res.*, 2009 (Module 5).
-- E. Calvano, G. Calzolari, V. Denicolò and S. Pastorello, "Artificial intelligence, algorithmic pricing, and
-  collusion," *Amer. Econ. Rev.*, 2020 (Module 6).
+This branch uses only the CS5824 lecture material (Weeks 1 to 10). The `main` branch also has the later
+syllabus topics (learning, coalitional games, mechanism design), built from the standard textbook definitions.
