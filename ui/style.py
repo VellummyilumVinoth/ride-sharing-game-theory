@@ -188,6 +188,12 @@ def how_to_read(text: str) -> None:
 
 
 def chart(fig: go.Figure, height: int = 420, key: str | None = None) -> None:
+    # A long top legend wraps into the chart title; move it under the plot instead.
+    names = [t.name or "" for t in fig.data if t.showlegend is not False and t.name]
+    if fig.layout.legend.y is None and len(names) > 1 and sum(len(n) * 7 + 40 for n in names) > 460:
+        fig.update_layout(legend=dict(orientation="h", x=0, xanchor="left", y=-0.24, yanchor="top"),
+                          margin=dict(b=110))
+        height += 50
     fig.update_layout(height=height)
     st.plotly_chart(fig, key=key, config={"displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"]})
 

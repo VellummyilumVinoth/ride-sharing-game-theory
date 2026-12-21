@@ -19,7 +19,13 @@ MODULES = [
      "Wijerathne R. M. N. S."),
     ("2A", "Repeated geometry", "Fleets meet daily. Which average profits can they sustain?", "Karunarathna W. K."),
     ("2B", "Collusion", "How patient must fleets be to keep fares high without a contract?", "Vinoth V."),
-    ("3–6", "Phase 2", "Learning, auctions and tolls, carpool cost sharing, collusion stress tests.", "All leads"),
+    ("3", "Learning", "Fleets learn fares by trial. Do they settle on an equilibrium or keep cycling?",
+     "Wijerathne R. M. N. S."),
+    ("4", "Auctions & tolls", "Can the platform buy rides truthfully and price roads so selfish routing is optimal?",
+     "Karunarathna W. K."),
+    ("5", "Carpool Shapley", "Riders share cars. Which fare splits are stable, and which are fair?", "Vinoth V."),
+    ("6", "Stress tests", "Can bidding rings beat the auction, and do learning fleets collude on their own?",
+     "Wijesekera H. T. J."),
 ]
 
 
@@ -46,7 +52,8 @@ def render(p: DomainParams) -> None:
     hero("Ride-Sharing Strategy Lab",
          "A game-theoretic simulator of competing fleets, riders and a platform in Colombo. "
          "Move the scenario controls on the left and every module recomputes.",
-         ["Nash equilibrium", "IESDS", "SPNE", "Price of Anarchy", "Folk Theorem", "Trigger strategies"])
+         ["Nash equilibrium", "IESDS", "SPNE", "Price of Anarchy", "Folk Theorem", "Trigger strategies",
+          "No-regret learning", "BNE and VCG", "Pigouvian tolls", "Core and Shapley value"])
 
     s = _summary(p)
     L = s["labels"]

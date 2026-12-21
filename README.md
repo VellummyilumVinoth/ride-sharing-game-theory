@@ -1,8 +1,7 @@
 # Urban Ride-Sharing Ecosystem: Game-Theoretic Simulation Dashboard
 
 Game Theory (CS5824), Group I. A Streamlit dashboard for the Colombo ride-sharing ecosystem described in our
-phased proposal. Phase 1 (Modules 1A, 1B, 1C, 2A, 2B) is working. Phase 2 (Modules 3 to 6) has a placeholder
-tab with each owner's plan.
+phased proposal. Phase 1 (Modules 1A, 1B, 1C, 2A, 2B) and Phase 2 (Modules 3, 4, 5 and 6) are working.
 
 ## Run it
 
@@ -62,9 +61,32 @@ enough: `δ ≥ (dᵢ − uᵢ(a*)) / (dᵢ − eᵢ)`. Payoffs inside V* are re
 pairs. The *one-shot deviation principle* checks each day of the cycle in an *augmented stage game*, and a
 heatmap shows the minimum patience δ needed for every target payoff.
 
-**Phase 2 (planned).** Learning dynamics (fictitious play, regret matching), Bayesian auctions and
-mechanism design (second-price auctions, Pigouvian tolls), coalitional games (the core and Shapley-value
-carpool fares), and stress tests for collusion (bidding rings, Q-learning fleets).
+**3. Learning dynamics.** Fleets do not solve for equilibrium; they learn. N = 2 to 10 fleets with 3 to 6
+fares play the N-fleet version of the 1A game (`D_i = Q/N − β(a_i − ā_{−i})`) for 5,000 to 20,000 days under
+*fictitious play* (best response to the rivals' past play), *regret matching* and *Hedge* (multiplicative
+weights). Average *external regret* falls like O(1/√T). In the fare game play settles on a stage Nash
+equilibrium; in the *hotspot chase* (a Shapley-type 3-zone game) fictitious play cycles for ever while
+regret still vanishes. Learned profits are compared with the 1A equilibria and the 2A minmax floors.
+
+**4. Bayesian games and central control.** The platform buys a ride from N = 5 to 20 drivers whose costs θᵢ are
+private (Uniform or Normal). In the first-price auction the *Bayesian Nash equilibrium* bid is
+`b*(θ) = θ + ∫_θ^θmax (1 − F)^{N−1} / (1 − F(θ))^{N−1}` (θ + (θmax − θ)/N for Uniform), simulated over 1,000+
+draws; it pays the same on average as the second-price auction (revenue equivalence). *VCG* with Clarke
+payments buys k rides and pays each winner the (k+1)-th lowest report; a profit grid over every true cost and
+misreport shows it is truthful (*DSIC*) and never loses money (*IR*). *Pigouvian tolls* `τ_e = x_e* t′_e(x_e*)`
+on the 1C roads make selfish routing optimal: the PoA drops to 1 and Braess's paradox disappears.
+
+**5. Coalitional games and the Shapley value.** Riders along Galle Road share cars to Fort. A coalition's cost
+`c(S)` is the cheapest way to carry it in cars of s seats (flag-down fare, per-km fare for the farthest rider,
+pickup detours), and `v(S) = Σ c({i}) − c(S)` is what it saves. A *least-core LP* with 2ᴺ − 1 coalition
+constraints (4,095 for N = 12) tests whether the *core* is non-empty: it is often empty when riders do not
+fill the cars evenly. The *exact Shapley value* (all 2ᴺ coalitions) gives fair fares for 8 to 12 riders; a
+*Monte Carlo permutation estimator* handles 25 to 50 riders, with error and runtime plots.
+
+**6. Adversarial stress tests.** A *bidding ring* of k drivers against the Module 4 auction: second-price is
+truthful for each driver alone but not collusion-proof, and a reserve price limits the damage. Two
+*Q-learning* fleets on the 1A fare game learn from profit alone; the *collusion index* Δ measures how close they
+get to the 2B collusive profit, and a forced-undercut *impulse response* checks whether the rival punishes.
 
 ## Layout
 
@@ -77,10 +99,14 @@ gt/                    solvers (pure Python, no Streamlit), one file per module
   m1c_congestion.py    road network, BPR latency, Wardrop equilibrium, social optimum, PoA, Braess
   m2a_repeated.py      pure/mixed minmax, feasible set V, Folk region V*
   m2b_trigger.py       Grim Trigger, K-step cycles, augmented stage game, min-delta heatmap
-ui/                    one Streamlit page per module (tab_1a.py ... tab_2b.py, phase2.py)
+  m3_learning.py       N-fleet fare game, fictitious play, regret matching, Hedge, external regret
+  m4_mechanism.py      first-price BNE, Monte Carlo auctions, VCG (k rides), DSIC grid, Pigouvian tolls
+  m5_coalitions.py     carpool c(S)/v(S), least-core LP, exact and Monte Carlo Shapley, benchmark
+  m6_stress.py         bidding rings and reserve prices, Q-learning fleets, collusion index, impulse response
+ui/                    one Streamlit page per module (tab_1a.py ... tab_6.py)
   style.py             design system: colours, Plotly template, CSS, cards, KPI tiles, status badges
 .streamlit/config.toml theme (brand colour, fonts, light mode)
-tests/                 test_solvers.py (textbook games) and test_app.py (renders every tab)
+tests/                 test_solvers.py (Phase 1), test_m3.py ... test_m6.py (Phase 2), test_app.py (renders every tab)
 ```
 
 ## Who edits what
@@ -93,10 +119,13 @@ tests/                 test_solvers.py (textbook games) and test_app.py (renders
 | 2A Repeated game geometry | Karunarathna W. K. | `gt/m2a_repeated.py` | `ui/tab_2a.py` |
 | 2B Trigger strategies | Vinoth V. | `gt/m2b_trigger.py` | `ui/tab_2b.py` |
 | Dashboard architecture | Wijesekera H. T. J. | `gt/params.py` | `app.py`, `ui/common.py` |
-| Phase 2 (3, 4, 5, 6) | see `ui/phase2.py` | add `gt/m3_...py` etc. | add a tab and register it in `app.py` |
+| 3 Learning dynamics | Wijerathne R. M. N. S. | `gt/m3_learning.py` | `ui/tab_3.py` |
+| 4 Bayesian games and central control | Karunarathna W. K. | `gt/m4_mechanism.py` | `ui/tab_4.py` |
+| 5 Coalitional games and Shapley value | Vinoth V. | `gt/m5_coalitions.py` | `ui/tab_5.py` |
+| 6 Adversarial stress tests | Wijesekera H. T. J. | `gt/m6_stress.py` | `ui/tab_6.py` |
 
-To add a Phase 2 module: write the solver in `gt/`, a page with a `render(params)` function in `ui/`, add it to
-the `tabs` list in `app.py`, and add a test in `tests/test_solvers.py`.
+To add a module: write the solver in `gt/`, a page with a `render(params)` function in `ui/`, add it to the
+`tabs` list in `app.py`, and add a test file in `tests/`.
 
 To keep the look consistent, build pages from `ui/style.py`: `module_header(...)` at the top, `st.metric` tiles
 for key numbers, `with card(title, subtitle):` for each section, `chart(fig)` for Plotly figures (it applies the
@@ -110,7 +139,11 @@ colour constants (`BLUE`, `ORANGE`, `AQUA`, ...) in that order for series; never
 - The fare game `u_i(a) = ((1 − κ) a_i − c) · min{D_i(a), K}` with `D_i = min{Q, max{0, Q/2 − β(a_i − a_j)}}`
   is built once in 1A and reused as the stage game of 2A and 2B.
 - 1B uses the 1A support-enumeration solver for the subgames with information sets.
-- 1C's network is where Module 4's Pigouvian tolls will plug in.
+- Module 3 learns on the 1A game (and its N-fleet version) and checks learned profits against 1A and 2A.
+- Module 4's tolls are computed on the 1C network and remove its Price of Anarchy and Braess's paradox.
+- Module 5's per-km fare is the 1A Standard fare (Rs 75/km) times the surge σ.
+- Module 6 attacks Module 4's second-price auction and runs Q-learning on the 1A/2A fare game, measured
+  against the 2B collusive outcome.
 
 ## Default values and why
 
