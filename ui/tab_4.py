@@ -6,8 +6,9 @@ import streamlit as st
 from gt import m1c_congestion as m1c
 from gt import m4_mechanism as m4
 from gt.params import DomainParams
+from ui import diagrams
 from ui.style import (AQUA, BLUE, DIV_SCALE, INK, INK_2, MUTED, ORANGE, card, chart, how_to_read, module_header,
-                      show_badge)
+                      show_badge, how_it_works)
 
 NODE_NAME = {"O": "Maharagama", "A": "Nugegoda", "B": "Rajagiriya", "C": "Kirulapana", "D": "Fort (CBD)"}
 
@@ -52,6 +53,7 @@ def render(p: DomainParams) -> None:
                   ["Bayesian Nash equilibrium", "First-price auction", "VCG mechanism", "DSIC and IR",
                    "Pigouvian tolls"],
                   "Karunarathna W. K.")
+    how_it_works(diagrams.M4, "Private costs, simultaneous bids, and the two payment rules; tolls fix the 1C traffic.")
 
     with card("Private costs", "Nature draws each driver's cost θᵢ for one 10 km trip. Each driver sees only "
                                "its own cost, then all drivers bid at the same time."):

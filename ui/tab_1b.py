@@ -4,7 +4,8 @@ import streamlit as st
 
 from gt import m1b_extensive as m1b
 from gt.params import DomainParams
-from ui.style import AQUA, AXIS, BLUE, INK, MUTED, ORANGE, card, chart, how_to_read, module_header
+from ui import diagrams
+from ui.style import AQUA, AXIS, BLUE, INK, MUTED, ORANGE, card, chart, how_to_read, module_header, how_it_works
 
 PLAYER_COLOUR = {"Platform": AQUA, "F1": BLUE, "F2": ORANGE}
 
@@ -80,6 +81,7 @@ def render(p: DomainParams) -> None:
                   "credible at every step?",
                   ["Game tree", "Information sets", "Subgame perfection", "Generalized backward induction"],
                   "Vishmani P. C.")
+    how_it_works(diagrams.M1B, "The order of moves, who sees what, and how backward induction finds the credible plan.")
     with st.expander("Scenario settings", icon=":material/tune:", expanded=False):
         c1, c2, c3 = st.columns(3)
         c4, c5, c6 = st.columns(3)

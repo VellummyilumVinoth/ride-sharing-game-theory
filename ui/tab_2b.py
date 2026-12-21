@@ -6,9 +6,10 @@ import streamlit as st
 from gt import m2b_trigger as m2b
 from gt.m2a_repeated import inside
 from gt.params import DomainParams
+from ui import diagrams
 from ui.common import mix_text
 from ui.style import (BLUE, INK, INK_2, ORANGE, SEQ_SCALE, badge, card, chart, how_to_read, module_header,
-                      show_badge)
+                      show_badge, how_it_works)
 from ui.tab_2a import geometry, polygon_figure
 
 
@@ -23,6 +24,7 @@ def render(p: DomainParams) -> None:
                   "punishment to keep fares high every day?",
                   ["Grim Trigger", "Nash reversion", "K-step cycles", "One-shot deviation principle", "Augmented stage game"],
                   "Vinoth V.")
+    how_it_works(diagrams.M2B, "Grim Trigger as a two-state rule: keep the agreement, or punish for ever after one undercut.")
     m = st.segmented_control("Stage game", [3, 4], default=3, key="2b_m", format_func=lambda k: f"{k} × {k}") or 3
     g, m_pure, mu, _, V, Vstar, eqs = geometry(p, m)
     A, B, L = g.A, g.B, g.labels

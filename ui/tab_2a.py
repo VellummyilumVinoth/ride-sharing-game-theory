@@ -5,8 +5,9 @@ import streamlit as st
 from gt import m2a_repeated as m2a
 from gt.m1a_normal_form import support_enumeration
 from gt.params import DomainParams
+from ui import diagrams
 from ui.common import bimatrix_frame, mix_text
-from ui.style import AXIS, BLUE, INK, INK_2, MUTED, ORANGE, RED, card, chart, how_to_read, module_header
+from ui.style import AXIS, BLUE, INK, INK_2, MUTED, ORANGE, RED, card, chart, how_to_read, module_header, how_it_works
 
 
 @st.cache_data(show_spinner=False)
@@ -67,6 +68,7 @@ def render(p: DomainParams) -> None:
                   "average profits could a long-run agreement deliver?",
                   ["Repeated game", "Pure minmax", "Mixed minmax (LP)", "Feasible set", "Folk Theorem"],
                   "Karunarathna W. K.")
+    how_it_works(diagrams.M2A, "From the daily fare game to the set of average profits that patient fleets can sustain.")
     m = st.segmented_control("Stage game", [3, 4], default=3, key="2a_m",
                              format_func=lambda k: f"{k} × {k} ({'Low, Standard, Surge' if k == 3 else '+ Premium'})") or 3
     g, m_pure, mu, (q_vs1, p_vs2), V, Vstar, eqs = geometry(p, m)

@@ -5,9 +5,10 @@ import streamlit as st
 
 from gt import m1a_normal_form as m1a
 from gt.params import DomainParams
+from ui import diagrams
 from ui.common import mix_text
 from ui.style import (AQUA, BLUE, DIV_SCALE, INK, MUTED, ORANGE, SERIES, card, chart, how_to_read,
-                      module_header)
+                      module_header, how_it_works)
 
 
 @st.cache_data(show_spinner=False)
@@ -49,6 +50,7 @@ def render(p: DomainParams) -> None:
                   "where does competition settle?",
                   ["Strict dominance", "IESDS", "Nash equilibrium", "Support enumeration", "Zero-sum LP"],
                   "Kulathunga W. P. M. W.")
+    how_it_works(diagrams.M1A, "Fares from the sidebar become a payoff matrix, then the solvers look for equilibria.")
     m = st.segmented_control("Fare levels per fleet", [3, 4, 5, 6], default=3, key="1a_m",
                              format_func=lambda k: f"{k} × {k}") or 3
     g, rows, cols, steps, eqs, checked = _solve(p, m)

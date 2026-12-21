@@ -7,27 +7,9 @@ from gt import m1b_extensive as m1b
 from gt import m1c_congestion as m1c
 from gt import m2b_trigger as m2b
 from gt.params import DomainParams
+from ui import diagrams, nav
 from ui.common import TEAM
 from ui.style import badge, card, hero
-
-MODULES = [
-    ("1A", "Fare game", "Two fleets set fares at once. Which fares survive, and where is the equilibrium?",
-     "Kulathunga W. P. M. W."),
-    ("1B", "Surge & entry", "Platform sets surge, fleets decide to enter an event zone. What is the credible plan?",
-     "Vishmani P. C."),
-    ("1C", "Congestion", "Every driver takes the fastest road. How much time does selfish routing waste?",
-     "Wijerathne R. M. N. S."),
-    ("2A", "Repeated geometry", "Fleets meet daily. Which average profits can they sustain?", "Karunarathna W. K."),
-    ("2B", "Collusion", "How patient must fleets be to keep fares high without a contract?", "Vinoth V."),
-    ("3", "Learning", "Fleets learn fares by trial. Do they settle on an equilibrium or keep cycling?",
-     "Wijerathne R. M. N. S."),
-    ("4", "Auctions & tolls", "Can the platform buy rides truthfully and price roads so selfish routing is optimal?",
-     "Karunarathna W. K."),
-    ("5", "Carpool Shapley", "Riders share cars. Which fare splits are stable, and which are fair?", "Vinoth V."),
-    ("6", "Stress tests", "Can bidding rings beat the auction, and do learning fleets collude on their own?",
-     "Wijesekera H. T. J."),
-]
-
 
 @st.cache_data(show_spinner=False)
 def _summary(p: DomainParams):
@@ -53,7 +35,7 @@ def render(p: DomainParams) -> None:
          "A game-theoretic simulator of competing fleets, riders and a platform in Colombo. "
          "Move the scenario controls on the left and every module recomputes.",
          ["Nash equilibrium", "IESDS", "SPNE", "Price of Anarchy", "Folk Theorem", "Trigger strategies",
-          "No-regret learning", "BNE and VCG", "Pigouvian tolls", "Core and Shapley value"])
+          "Bayesian Nash equilibrium", "No-regret learning", "VCG", "Pigouvian tolls", "Core and Shapley value"])
 
     s = _summary(p)
     L = s["labels"]
@@ -82,13 +64,26 @@ def render(p: DomainParams) -> None:
             f"and never pays the driver bonus once fleets have entered.",
             unsafe_allow_html=True)
 
+    with card("How the modules connect", "One shared scenario drives every module. Blue is Module 1, green is "
+                                         "Module 2 and orange is Phase 2. Arrows show what each module takes from "
+                                         "another."):
+        st.mermaid_chart(diagrams.OVERVIEW)
+
     st.markdown("##### Modules")
-    cols = st.columns(3)
-    for k, (code, title, q, who) in enumerate(MODULES):
-        with cols[k % 3]:
-            st.markdown(f'<div class="gt-card"><span class="gt-code">{code}</span><h4>{title}</h4><p>{q}</p>'
-                        f'<div class="gt-who">{who}</div></div>', unsafe_allow_html=True)
-            st.write("")
+    live = sum(e.live for e in nav.ENTRIES)
+    st.caption(f"All {live} modules are live." if live == len(nav.ENTRIES) else
+               f"{live} of {len(nav.ENTRIES)} modules are live. The rest are built after their lectures.")
+    for section in nav.SECTIONS:
+        entries = [e for e in nav.ENTRIES if e.section == section]
+        st.markdown(f'<div class="gt-phase">{section}</div>', unsafe_allow_html=True)
+        cols = st.columns(4 if len(entries) > 3 else 3)
+        for k, e in enumerate(entries):
+            with cols[k % len(cols)]:
+                chip = '<span class="gt-live">Live</span>' if e.live else '<span class="gt-next">Coming soon</span>'
+                st.markdown(f'<div class="gt-card{"" if e.live else " gt-dim"}">{chip}<span class="gt-code">{e.code}'
+                            f'</span><h4>{e.title}</h4><p>{e.question}</p><div class="gt-who">{e.owner}</div></div>',
+                            unsafe_allow_html=True)
+                st.page_link(e.page, label="Open" if e.live else "See the plan", icon=":material/arrow_forward:")
 
     c1, c2 = st.columns(2)
     with c1:

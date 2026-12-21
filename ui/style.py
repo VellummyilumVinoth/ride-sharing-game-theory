@@ -133,8 +133,50 @@ section[data-testid="stSidebar"] {{ border-right: 1px solid var(--line); }}
 .gt-card p {{ color: var(--ink2); font-size: .88rem; margin: 0 0 8px 0; }}
 .gt-card .gt-who {{ color: var(--muted); font-size: .8rem; }}
 .gt-foot {{ color: var(--muted); font-size: .8rem; text-align: center; margin-top: 28px; }}
+/* top navigation (st.navigation position="top") */
+header[data-testid="stHeader"] {{ background: rgba(249,249,247,.92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line); }}
+header[data-testid="stHeader"] a, header[data-testid="stHeader"] button {{ font-weight: 600; }}
+.block-container {{ padding-top: 4.2rem; }}
+
+/* breadcrumb above a module header */
+.gt-crumb {{ color: var(--muted); font-size: .8rem; font-weight: 600; letter-spacing: .02em; margin: 0 0 6px 2px; }}
+.gt-crumb b {{ color: var(--brand); }}
+
+/* coming soon */
+.gt-soon {{ background: repeating-linear-gradient(135deg, #fff, #fff 14px, #fbfaf7 14px, #fbfaf7 28px);
+  border: 1.5px dashed #c3c2b7; border-radius: 14px; padding: 18px 22px; margin: 6px 0 14px 0; }}
+.gt-soon .gt-pill {{ display: inline-block; background: #fff6e0; color: #7a5200; border: 1px solid #f6dc9a;
+  border-radius: 999px; padding: 2px 12px; font-size: .78rem; font-weight: 700; margin-right: 8px; }}
+.gt-soon h4 {{ display: inline; font-size: 1.05rem; color: var(--ink); }}
+.gt-soon .gt-wait {{ color: var(--ink2); font-size: .9rem; margin: 10px 0 6px 0; }}
+.gt-soon ul {{ margin: 4px 0 0 0; padding-left: 20px; color: var(--ink2); font-size: .9rem; }}
+.gt-soon li {{ margin: 3px 0; }}
+
+/* status chips on overview cards */
+.gt-live {{ float: right; font-size: .72rem; font-weight: 700; color: #006300; background: #ecf7ec;
+  border: 1px solid #bfe5bf; border-radius: 999px; padding: 1px 9px; }}
+.gt-next {{ float: right; font-size: .72rem; font-weight: 700; color: #7a5200; background: #fff6e0;
+  border: 1px solid #f6dc9a; border-radius: 999px; padding: 1px 9px; }}
+.gt-card.gt-dim {{ background: #fbfaf7; border-style: dashed; }}
+.gt-phase {{ font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 750;
+  color: var(--muted); margin: 18px 0 8px 2px; }}
 </style>
 """
+
+
+# Where each module sits in the project brief (shown above its header).
+CRUMBS = {
+    "1A": "PHASE 1 › MODULE 1 · STATIC, SEQUENTIAL AND CONGESTION GAMES › <b>1A</b>",
+    "1B": "PHASE 1 › MODULE 1 · STATIC, SEQUENTIAL AND CONGESTION GAMES › <b>1B</b>",
+    "1C": "PHASE 1 › MODULE 1 · STATIC, SEQUENTIAL AND CONGESTION GAMES › <b>1C</b>",
+    "2A": "PHASE 1 › MODULE 2 · INFINITELY REPEATED GAMES › <b>2A</b>",
+    "2B": "PHASE 1 › MODULE 2 · INFINITELY REPEATED GAMES › <b>2B</b>",
+    "3": "PHASE 2 › <b>MODULE 3</b> · DYNAMICS AND LEARNING",
+    "4": "PHASE 2 › <b>MODULE 4</b> · BAYESIAN GAMES AND CENTRAL CONTROL",
+    "5": "PHASE 2 › <b>MODULE 5</b> · COALITIONAL GAMES",
+    "6": "PHASE 2 › <b>MODULE 6</b> · ADVERSARIAL STRESS-TESTING",
+}
 
 
 def inject_css() -> None:
@@ -152,6 +194,9 @@ def hero(title: str, subtitle: str, tags: list[str]) -> None:
 
 def module_header(code: str, title: str, question: str, concepts: list[str], owner: str) -> None:
     chips = "".join(f'<span class="gt-tag">{c}</span>' for c in concepts)
+    crumb = CRUMBS.get(code)
+    if crumb:
+        st.markdown(f'<div class="gt-crumb">{crumb}</div>', unsafe_allow_html=True)
     st.markdown(
         f'<div class="gt-mod"><span class="gt-owner">Owner · {owner}</span>'
         f'<span class="gt-code">{code}</span><span class="gt-title">{title}</span>'
@@ -169,6 +214,20 @@ def card(title: str | None = None, subtitle: str | None = None):
         if subtitle:
             st.markdown(f'<div class="gt-sub">{subtitle}</div>', unsafe_allow_html=True)
         yield
+
+
+def coming_soon(title: str, lecture: str, plan: list[str]) -> None:
+    """Placeholder for work that waits for a lecture that has not been given yet."""
+    items = "".join(f"<li>{x}</li>" for x in plan)
+    st.markdown(f'<div class="gt-soon"><span class="gt-pill">Coming soon</span><h4>{title}</h4>'
+                f'<div class="gt-wait">Built after the lecture on <b>{lecture}</b>. Planned in our proposal:</div>'
+                f'<ul>{items}</ul></div>', unsafe_allow_html=True)
+
+
+def how_it_works(body: str, subtitle: str) -> None:
+    """A card with a Mermaid diagram of the module's model, shown under the module header."""
+    with card("How it works", subtitle):
+        st.mermaid_chart(body)
 
 
 def badge(ok: bool | None, text: str) -> str:

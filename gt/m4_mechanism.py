@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.optimize import minimize
-from scipy.stats import norm, truncnorm
+from scipy.stats import truncnorm
 
 from . import m1c_congestion as m1c
 

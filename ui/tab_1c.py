@@ -5,8 +5,9 @@ import streamlit as st
 
 from gt import m1c_congestion as m1c
 from gt.params import DomainParams
+from ui import diagrams
 from ui.style import (AQUA, BLUE, INK, INK_2, MUTED, ORANGE, SEQ_BLUE, YELLOW, card, chart, how_to_read,
-                      module_header, show_badge)
+                      module_header, show_badge, how_it_works)
 
 # Drawing positions for the corridor (schematic, not to scale).
 NODE_XY = {"O": (0, 0), "A": (1, 1), "B": (1, -1), "C": (1, -2.1), "D": (2, 0)}
@@ -64,6 +65,7 @@ def render(p: DomainParams) -> None:
                   "selfish routing waste, and can a new flyover make traffic worse?",
                   ["Congestion game", "Wardrop equilibrium", "Social optimum", "Price of Anarchy", "Braess's paradox"],
                   "Wijerathne R. M. N. S.")
+    how_it_works(diagrams.M1C, "Drivers keep switching to faster roads until none can save time; a planner would route differently.")
     c1, c2 = st.columns([3, 1])
     d = c1.slider("Drivers per hour", 100, 5000, 1500, 50, key="1c_d")
     c2.write("")

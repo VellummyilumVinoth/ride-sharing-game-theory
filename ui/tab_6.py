@@ -6,8 +6,9 @@ import streamlit as st
 from gt import m6_stress as m6
 from gt.m1a_normal_form import build_payoffs
 from gt.params import DomainParams
+from ui import diagrams
 from ui.style import (AQUA, BLUE, INK_2, MUTED, ORANGE, RED, YELLOW, card, chart, how_to_read, module_header,
-                      show_badge)
+                      show_badge, how_it_works)
 
 
 @st.cache_data(show_spinner="Simulating bidding rings over 4,000 rides...")
@@ -197,5 +198,6 @@ def render(p: DomainParams) -> None:
                   "algorithms learn to keep fares high without ever talking?",
                   ["Bidding rings", "VCG collusion", "Reserve price", "Multi-agent Q-learning", "Collusion index",
                    "Impulse response"], "Wijesekera H. T. J.")
+    how_it_works(diagrams.M6, "Two attacks on the market: a ring of drivers, and pricing algorithms that learn on their own.")
     _ring_section(p)
     _q_section(p)

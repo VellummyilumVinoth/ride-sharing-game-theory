@@ -88,10 +88,21 @@ truthful for each driver alone but not collusion-proof, and a reserve price limi
 *Q-learning* fleets on the 1A fare game learn from profit alone; the *collusion index* Δ measures how close they
 get to the 2B collusive profit, and a forced-undercut *impulse response* checks whether the rival punishes.
 
+## Using the dashboard
+
+- **Top bar:** Overview, then three dropdown menus that follow the project brief: *Module 1 · One-shot games*
+  (1A, 1B, 1C), *Module 2 · Repeated games* (2A, 2B) and *Phase 2 · Modules 3–6*.
+- **Sidebar:** the shared scenario sliders. They apply to every page and keep their values when you switch.
+- **Each page:** a breadcrumb shows where the module sits in the brief, a "How it works" diagram shows the
+  model, and previous/next links at the bottom step through the modules in order. Only the open page is
+  computed, so switching is quick.
+- **Overview:** headline numbers for the current scenario, a map of how the modules connect, and a card for
+  every module with a link to open it.
+
 ## Layout
 
 ```
-app.py                 entry point: shared sidebar + one tab per module
+app.py                 entry point: shared sidebar + top navigation bar (st.navigation), one page per module
 gt/                    solvers (pure Python, no Streamlit), one file per module
   params.py            DomainParams (the shared sliders) and fare levels
   m1a_normal_form.py   payoff generator, IESDS, support enumeration, zero-sum zone LP, envelopes
@@ -104,9 +115,11 @@ gt/                    solvers (pure Python, no Streamlit), one file per module
   m5_coalitions.py     carpool c(S)/v(S), least-core LP, exact and Monte Carlo Shapley, benchmark
   m6_stress.py         bidding rings and reserve prices, Q-learning fleets, collusion index, impulse response
 ui/                    one Streamlit page per module (tab_1a.py ... tab_6.py)
+  nav.py               page registry: top navigation sections, overview cards, previous/next links
+  diagrams.py          Mermaid diagrams for each module's "How it works" card and the overview map
   style.py             design system: colours, Plotly template, CSS, cards, KPI tiles, status badges
 .streamlit/config.toml theme (brand colour, fonts, light mode)
-tests/                 test_solvers.py (Phase 1), test_m3.py ... test_m6.py (Phase 2), test_app.py (renders every tab)
+tests/                 test_solvers.py (Phase 1), test_m3.py ... test_m6.py (Phase 2), test_app.py (renders every page)
 ```
 
 ## Who edits what
@@ -124,8 +137,8 @@ tests/                 test_solvers.py (Phase 1), test_m3.py ... test_m6.py (Pha
 | 5 Coalitional games and Shapley value | Vinoth V. | `gt/m5_coalitions.py` | `ui/tab_5.py` |
 | 6 Adversarial stress tests | Wijesekera H. T. J. | `gt/m6_stress.py` | `ui/tab_6.py` |
 
-To add a module: write the solver in `gt/`, a page with a `render(params)` function in `ui/`, add it to the
-`tabs` list in `app.py`, and add a test file in `tests/`.
+To add a module: write the solver in `gt/`, a page with a `render(params)` function in `ui/`, add an entry for
+it in `ui/nav.py`, and add a test file in `tests/`.
 
 To keep the look consistent, build pages from `ui/style.py`: `module_header(...)` at the top, `st.metric` tiles
 for key numbers, `with card(title, subtitle):` for each section, `chart(fig)` for Plotly figures (it applies the
@@ -171,3 +184,19 @@ colour constants (`BLUE`, `ORANGE`, `AQUA`, ...) in that order for series; never
 - 1C uses continuous flow (allowed by the brief). An atomic version with individual drivers can be added.
 - The min-δ heatmap rounds each target to a K-day cycle, so the cycle's average is close to, not exactly,
   the target.
+
+## Sources
+
+Phase 1 and the Bayesian game in Module 4 follow the CS5824 lectures (Weeks 1 to 10). The topics covered later
+in the syllabus use the standard textbook definitions:
+
+- Y. Shoham and K. Leyton-Brown, *Multiagent Systems: Algorithmic, Game-Theoretic, and Logical Foundations*.
+  Cambridge Univ. Press, 2009 (coalitional games, the core, the Shapley value, mechanism design, learning).
+- G. W. Brown, "Iterative solution of games by fictitious play," 1951; S. Hart and A. Mas-Colell, "A simple
+  adaptive procedure leading to correlated equilibrium," *Econometrica*, 2000 (Module 3).
+- W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders," *J. Finance*, 1961; E. H. Clarke,
+  "Multipart pricing of public goods," *Public Choice*, 1971 (Module 4 VCG).
+- L. S. Shapley, "A value for n-person games," 1953; J. Castro, D. Gómez and J. Tejada, "Polynomial calculation
+  of the Shapley value based on sampling," *Comput. Oper. Res.*, 2009 (Module 5).
+- E. Calvano, G. Calzolari, V. Denicolò and S. Pastorello, "Artificial intelligence, algorithmic pricing, and
+  collusion," *Amer. Econ. Rev.*, 2020 (Module 6).

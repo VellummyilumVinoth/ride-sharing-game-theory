@@ -5,8 +5,9 @@ import streamlit as st
 
 from gt import m5_coalitions as m5
 from gt.params import DomainParams
+from ui import diagrams
 from ui.style import (AQUA, BLUE, INK_2, MUTED, ORANGE, SERIES, VIOLET, YELLOW, card, chart, how_to_read,
-                      module_header, show_badge)
+                      module_header, show_badge, how_it_works)
 
 
 def _carpool(n, max_km, seed, F, r, h, seats) -> m5.Carpool:
@@ -75,6 +76,7 @@ def render(p: DomainParams) -> None:
                   "to stay in the carpool, and what is each rider's fair share?",
                   ["Characteristic function v(S)", "Core (LP with 2ᴺ − 1 constraints)", "Least core",
                    "Exact Shapley value", "Monte Carlo permutations"], "Vinoth V.")
+    how_it_works(diagrams.M5, "From where riders live to what each group saves, then a stable split and a fair split.")
 
     with card("1 · The carpool", "Riders live along one corridor and all travel to Fort. Fares per km follow the "
                                  "surge multiplier σ in the sidebar."):

@@ -7,8 +7,9 @@ from gt import m2a_repeated as m2a
 from gt import m3_learning as m3
 from gt.m1a_normal_form import support_enumeration
 from gt.params import DomainParams
+from ui import diagrams
 from ui.style import (AQUA, BLUE, INK, INK_2, ORANGE, RED, SERIES, card, chart, how_to_read, module_header,
-                      show_badge)
+                      show_badge, how_it_works)
 
 SCENARIOS = {
     "fare": "Fare game from 1A (settles down)",
@@ -49,6 +50,7 @@ def render(p: DomainParams) -> None:
                   ["Fictitious play", "Regret matching", "Hedge (multiplicative weights)", "External regret",
                    "O(1/√T) decay", "Shapley cycling"],
                   "Wijerathne R. M. N. S.")
+    how_it_works(diagrams.M3, "Each day every fleet updates from what happened and picks tomorrow's fare.")
 
     with card("1 · Set up the learners", "Every fleet uses the same rule. Each round it sees what every fare would "
                                          "have earned against the rivals' actual fares."):
