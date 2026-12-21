@@ -15,18 +15,18 @@ flowchart LR
     C1["1C Congestion"]:::m1
     A2["2A Folk region"]:::m2
     B2["2B Collusion"]:::m2
-    L3["3 Learning"]:::p2
-    M4["4 Auctions & tolls"]:::p2
-    S5["5 Carpool Shapley"]:::p2
-    X6["6 Stress tests"]:::p2
+    L3["3 Learning<br/>(coming soon)"]:::soon
+    M4["4 Bayesian auction<br/>(tolls coming soon)"]:::p2
+    S5["5 Carpool Shapley<br/>(coming soon)"]:::soon
+    X6["6 Stress tests<br/>(coming soon)"]:::soon
     P --> A1 & B1 & C1
-    P -->|fare per km| S5
+    P -.->|fare per km| S5
     A1 -->|NE solver| B1
     A1 -->|stage game| A2 --> B2
-    A1 -->|game to learn| L3
-    C1 -->|PoA to fix| M4
-    M4 -->|auction to attack| X6
-    B2 -->|collusion benchmark| X6
+    A1 -.->|game to learn| L3
+    C1 -.->|PoA to fix| M4
+    M4 -.->|auction to attack| X6
+    B2 -.->|collusion benchmark| X6
     classDef m1 fill:#eef4fc,stroke:#2a78d6,color:#0d366b
     classDef m2 fill:#e8f7f1,stroke:#1baf7a,color:#0b4d36
     classDef p2 fill:#fdf0ea,stroke:#eb6834,color:#7a2e0e

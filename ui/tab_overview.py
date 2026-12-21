@@ -35,7 +35,7 @@ def render(p: DomainParams) -> None:
          "A game-theoretic simulator of competing fleets, riders and a platform in Colombo. "
          "Move the scenario controls on the left and every module recomputes.",
          ["Nash equilibrium", "IESDS", "SPNE", "Price of Anarchy", "Folk Theorem", "Trigger strategies",
-          "Bayesian Nash equilibrium", "No-regret learning", "VCG", "Pigouvian tolls", "Core and Shapley value"])
+          "Bayesian Nash equilibrium"])
 
     s = _summary(p)
     L = s["labels"]
@@ -65,7 +65,7 @@ def render(p: DomainParams) -> None:
             unsafe_allow_html=True)
 
     with card("How the modules connect", "One shared scenario drives every module. Blue is Module 1, green is "
-                                         "Module 2 and orange is Phase 2. Arrows show what each module takes from "
+                                         "Module 2, orange is Phase 2 and dashed boxes are coming soon. Arrows show what each module takes from "
                                          "another."):
         st.mermaid_chart(diagrams.OVERVIEW)
 

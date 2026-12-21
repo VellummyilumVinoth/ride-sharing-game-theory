@@ -10,7 +10,7 @@ from typing import Callable
 
 import streamlit as st
 
-from ui import tab_1a, tab_1b, tab_1c, tab_2a, tab_2b, tab_3, tab_4, tab_5, tab_6
+from ui import phase2, tab_1a, tab_1b, tab_1c, tab_2a, tab_2b, tab_4
 
 
 @dataclass
@@ -38,16 +38,16 @@ ENTRIES = [
           "Fleets meet every day. Which average profits can they sustain?", "Karunarathna W. K."),
     Entry("2B", "Collusion", ":material/handshake:", "Module 2 · Repeated games", tab_2b.render,
           "How patient must fleets be to keep fares high without a contract?", "Vinoth V."),
-    Entry("3", "Learning", ":material/model_training:", "Phase 2 · Modules 3–6", tab_3.render,
-          "Fleets learn fares by trial. Do they settle on an equilibrium or keep cycling?", "Wijerathne R. M. N. S."),
-    Entry("4", "Auctions & tolls", ":material/gavel:", "Phase 2 · Modules 3–6", tab_4.render,
-          "Drivers know only their own cost. How should the platform buy rides, and price roads?",
-          "Karunarathna W. K."),
-    Entry("5", "Carpool Shapley", ":material/groups:", "Phase 2 · Modules 3–6", tab_5.render,
-          "Riders share cars. Which fare splits are stable, and which are fair?", "Vinoth V."),
-    Entry("6", "Stress tests", ":material/shield:", "Phase 2 · Modules 3–6", tab_6.render,
+    Entry("3", "Learning", ":material/model_training:", "Phase 2 · Modules 3–6", phase2.render_3,
+          "Fleets learn fares by trial. Do they settle on an equilibrium or keep cycling?", "Wijerathne R. M. N. S.",
+          live=False),
+    Entry("4", "Bayesian auction", ":material/gavel:", "Phase 2 · Modules 3–6", tab_4.render,
+          "Drivers know only their own cost. How should each bid for a ride?", "Karunarathna W. K."),
+    Entry("5", "Carpool Shapley", ":material/groups:", "Phase 2 · Modules 3–6", phase2.render_5,
+          "Riders share cars. Which fare splits are stable, and which are fair?", "Vinoth V.", live=False),
+    Entry("6", "Stress tests", ":material/shield:", "Phase 2 · Modules 3–6", phase2.render_6,
           "Can bidding rings beat the auction, and do learning fleets collude on their own?",
-          "Wijesekera H. T. J."),
+          "Wijesekera H. T. J.", live=False),
 ]
 SECTIONS = ["Module 1 · One-shot games", "Module 2 · Repeated games", "Phase 2 · Modules 3–6"]
 
